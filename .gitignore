@@ -12,3 +12,4 @@ sim_trader/logs/
 sim_trader/output/
 
 test.py
+requirements-real.txt
