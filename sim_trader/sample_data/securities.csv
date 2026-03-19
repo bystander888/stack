@@ -1,0 +1,6 @@
+code,display_name,start_date,end_date,is_st
+600001,AlphaManufacture,2010-01-01,2099-12-31,0
+600002,BetaST,2010-01-01,2099-12-31,1
+300001,GrowthMed,2010-01-01,2099-12-31,0
+688001,StarChip,2010-01-01,2099-12-31,0
+689001,StarBio,2010-01-01,2099-12-31,0

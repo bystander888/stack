@@ -1,0 +1,14 @@
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.env
+
+sim_trader/cache/
+sim_trader/logs/
+sim_trader/output/
+
+test.py
