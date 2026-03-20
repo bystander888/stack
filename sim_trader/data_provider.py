@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 import json
 import re
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import requests
@@ -352,6 +353,34 @@ class BaseWebSource:
         market = "1" if code.startswith(("5", "6", "9")) else "0"
         return f"{market}.{code}"
 
+    def _try_include_today_from_quote(
+        self,
+        days: list[pd.Timestamp],
+        start_ts: pd.Timestamp,
+        end_ts: pd.Timestamp,
+    ) -> list[pd.Timestamp]:
+        now_sha = pd.Timestamp.now(tz=ZoneInfo("Asia/Shanghai"))
+        today = pd.Timestamp(now_sha.date()).normalize()
+        if not (start_ts <= today <= end_ts):
+            return days
+        if any(pd.Timestamp(day).normalize() == today for day in days):
+            return days
+        if now_sha.weekday() >= 5:
+            return days
+
+        try:
+            quote = self.fetch_quote_snapshot(["000001"])
+        except Exception:
+            return days
+        if quote.empty or "quote_dt" not in quote.columns:
+            return days
+
+        quote_dt = pd.to_datetime(quote.iloc[0]["quote_dt"], errors="coerce")
+        if pd.isna(quote_dt) or quote_dt.normalize() != today:
+            return days
+
+        return sorted({pd.Timestamp(day).normalize() for day in [*days, today]})
+
 
 class SinaProvider(BaseWebSource):
     def __init__(self, logger: Any | None = None, config: WebSourceConfig | None = None) -> None:
@@ -540,7 +569,8 @@ class SinaProvider(BaseWebSource):
         approx_count = max(30, int((end_ts - start_ts).days * 2 + 20))
         df = self.fetch_daily_code("000001", approx_count)
         days = df[(df["date"] >= start_ts) & (df["date"] <= end_ts)]["date"].tolist()
-        return [pd.Timestamp(day).normalize() for day in days]
+        out = [pd.Timestamp(day).normalize() for day in days]
+        return self._try_include_today_from_quote(out, start_ts, end_ts)
 
 
 class TencentProvider(BaseWebSource):
@@ -660,7 +690,8 @@ class TencentProvider(BaseWebSource):
         approx_count = max(30, int((end_ts - start_ts).days * 2 + 20))
         df = self.fetch_daily_code("000001", approx_count)
         days = df[(df["date"] >= start_ts) & (df["date"] <= end_ts)]["date"].tolist()
-        return [pd.Timestamp(day).normalize() for day in days]
+        out = [pd.Timestamp(day).normalize() for day in days]
+        return self._try_include_today_from_quote(out, start_ts, end_ts)
 
 
 class EastmoneyProvider(BaseWebSource):
