@@ -162,6 +162,32 @@
 - 在线抓取失败但本地存在真实缓存时，会写 `cache_fallback`
 - 没有真实缓存时，不会回退到假数据
 
+### 缓存覆盖率诊断
+
+可以直接运行：
+
+```bash
+python -m sim_trader.cache_coverage_report
+```
+
+或指定日期：
+
+```bash
+python -m sim_trader.cache_coverage_report --date 2026-03-18
+```
+
+脚本会按日期输出：
+
+- `securities_rows`
+- `fundamentals_rows`
+- `snapshot_rows`
+- `minute_files`
+- `minute_codes`
+- `minute_rows`
+- `daily_codes`
+- 各层相对证券池的覆盖率
+- `notes` 缺失摘要
+
 ## 如何尽量导入更多股票
 
 - 当前全市场证券列表主入口已经改成 `Sina` 的全市场分页接口，不再被 `Eastmoney` 首页 100 条限制
